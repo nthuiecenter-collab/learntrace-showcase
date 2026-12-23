@@ -1,7 +1,7 @@
-/* 90 秒的分鏡。時間都是秒；T 老師、P 學生手機、S 學校、R 研究團隊。改節奏只改這一份。 */
+/* 90 秒的分鏡。時間是故事時間（共 102，用 90 秒播完）；T 老師、P 學生手機、S 學校、R 研究團隊、G 學生的眼鏡、B 學生的平板。36.65 之後的舊段落會自動往後推 14，眼鏡段寫在下面的 GLASS。改節奏只改這一份。 */
 (() => {
   const A = window.APP, { clamp, lerp, ease, out, $, $$ } = A;
-  const LEAF = '平行脈，摸起來一條一條';
+  const LEAF = '窄翼，機頭尖尖的';
   const type = (sel, text) => (r, p) => { const e = A.find(r, sel); if (e) { const v = text.slice(0, Math.round(text.length * p)); if (e.value !== v) e.value = v; } };
   const tick = (sel, on) => (r, p) => { const e = A.find(r, sel); if (e && e.checked !== (p >= 1 ? on : !on)) e.checked = p >= 1 ? on : !on; };
   /** 一張一張浮上來 */
@@ -9,6 +9,7 @@
   /** 長條從左邊長出來 */
   const grow = sel => (r, p) => $$(sel, r).forEach((e, i) => { e.style.transformOrigin = 'left'; e.style.scale = `${ease(p * 1.4 - i * .08)} 1`; });
   const card7 = r => [...r.querySelectorAll('[class*=photoMeta]')].find(e => e.textContent.startsWith('7豆豆') && e.getClientRects().length)?.closest('button') || null;
+  const card9 = r => [...r.querySelectorAll('[class*=photoMeta]')].find(e => e.textContent.startsWith('9小川'))?.closest('button') || null;
   const student = n => `button::${n} 號 `;
 
   const O = { o: 0, r: 0 };
@@ -69,11 +70,12 @@
     ],
     fly: [[33.8, 34.9, 'P', 'img', 'T', card7, 'p4', 'q2d']],
     effects: [
-      [12, 12.9, 'T', 'new0', type('input[placeholder*=自然]', '自然與生活科技')], [15.4, 16.9, 'T', 'goals_e0', type('textarea[aria-label="學習目標 2"]', '能說明根、莖、葉各自的工作')],
+      [12, 12.9, 'T', 'new0', type('input[placeholder*=自然]', '自然與生活科技')], [15.4, 16.9, 'T', 'goals_e0', type('textarea[aria-label="學習目標 2"]', '能說明機頭、機翼、機尾各自的工作')],
       [22.1, 22.4, 'T', 'guide', tick('[class*=prow] input', true)], [32, 33.1, 'P', 'p4', type('textarea', LEAF)],
       [45, 46.6, 'T', 'wall', rise('article[class*=student]')], [42, 43, 'T', 'sum', grow('[class*=barFill],[class*=fill]')],
     ],
-    dark: t => clamp(1 - (t - 9.2) / 1.1) + clamp((t - 64.2) / 1.2),
+    dark: real => S.darkOld(back(real)),
+    darkOld: t => clamp(1 - (t - 9.2) / 1.1) + clamp((t - 64.2) / 1.2),
     onLayer(d, L) {
       $$('p', L.scr).forEach(e => { if (e.textContent.trim() === '這一版之前沒有問 AI 的紀錄') e.hidden = true; });
       if (L.n === 'new0') $$('button[disabled]', L.scr).forEach(e => { e.disabled = false; });
@@ -83,7 +85,8 @@
     },
     say(text) { S.mine = text; for (const d of A.devs) for (const L of d.lay.values()) L.mine?.forEach(n => { n.nodeValue = text || LEAF; }); },
     reset() { if (S.mine) S.say(''); },
-    scenes(t) {
+    scenes(real) {
+      const t = back(real); glassScene(real);
       const tall = A.tall, set = (s, o, tr) => { const e = $(s).style; e.opacity = o; e.visibility = o > .005 ? 'visible' : 'hidden'; if (tr !== undefined) e.transform = tr; };
       const hide = A.expand ? 0 : 1;
       const o1 = clamp(t / .6 + (A.loaded ? .0 : 1)), left = ease((t - 2.7) / 1.1), gone = clamp((t - 6.1) / .6);
@@ -106,6 +109,50 @@
     },
   };
 
+  /* ── AI 眼鏡：插在「學生送出」與「投影討論」中間 ── */
+  const CUT = 36.65, GAP = 14, late = t => (t > CUT ? t + GAP : t), back = t => (t < CUT ? t : t < CUT + GAP ? CUT : t - GAP);
+  S.chapters.forEach(c => { c[0] = late(c[0]); });
+  for (const c of Object.values(cams)) for (const k in c) c[k].forEach(x => { x[0] = late(x[0]); });
+  for (const k in S.states) S.states[k].forEach(x => { x[0] = late(x[0]); });
+  for (const k of ['captions', 'effects', 'fly']) S[k].forEach(x => { x[0] = late(x[0]); x[1] = late(x[1]); });
+  for (const k of ['focus', 'scrolls', 'cursor']) S[k].forEach(x => { x[0] = late(x[0]); });
+  const LEAF9 = 'img/pl/n1.jpg', LEAFT = 'img/pl/t1.jpg', g2 = 'button::=第 2 組';
+  const GLASS = {
+    wide: {
+      T: [[36.7, { o: 0, s: .7 }, .6], [40.2, { x: 1120, y: 500, s: .59 }, .01], [40.3, { o: 1 }, .8], [43.5, { x: 800, y: 482, s: .755 }, 1], [46.8, { x: 618, s: .73, y: 484 }, .9], [50.2, { x: 800, s: .765, y: 480 }, .8]],
+      B: [[0, { x: 1368, y: 1350, s: .7, o: 0, r: 0 }], [47.6, { y: 490, o: 1 }, .7], [50.1, { x: 1850, o: 0 }, .6]],
+      G: [[0, { x: 540, y: 1350, s: .78, o: 0, r: 0 }], [36.8, { y: 482, o: 1 }, 1], [40.2, { x: 330, y: 500, s: .46 }, .9], [43.3, { x: -350, o: 0 }, .8]],
+    },
+    tall: {
+      T: [[36.7, { o: 0 }, .6], [40.2, { x: 450, y: 820, s: .59 }, .01], [40.3, { o: 1 }, .8], [43.5, { y: 560, s: .6 }, 1], [46.8, { y: 440 }, .9], [50.2, { y: 560 }, .8]],
+      B: [[0, { x: 620, y: 1650, s: .52, o: 0, r: 0 }], [47.6, { y: 880, o: 1 }, .7], [50.1, { y: 1650, o: 0 }, .6]],
+      G: [[0, { x: 450, y: 1600, s: .66, o: 0, r: 0 }], [36.8, { y: 470, o: 1 }, 1], [40.2, { y: 350, s: .42 }, .9], [43.3, { x: -350, o: 0 }, .8]],
+    },
+  };
+  for (const v in GLASS) for (const k in GLASS[v]) cams[v][k] = [...(cams[v][k] || []), ...GLASS[v][k]].sort((a, b) => a[0] - b[0]);
+  const add = (list, ...x) => { list.push(...x); list.sort((a, b) => a[0] - b[0]); };
+  add(S.chapters, [36.7, 'AI 眼鏡']);
+  S.captions.find(c => c[0] === 25)[2] = '手機、平板掃 QR Code 加入';
+  add(S.captions, [36.9, 40.3, '也可以戴上 AI 眼鏡，開口就能問'], [40.5, 43.4, '不管用哪一種，都在同一堂課'], [43.6, 46.4, '學生問了什麼，老師也看得到'], [46.7, 50.4, '老師也能用眼鏡拍，分給小組觀察']);
+  add(S.states.T, [40, 'q2d', .01], [43.4, 'q4', .4], [46.2, 'ev0', .4], [47.7, 'ev1', .15], [49.4, 'ev2', .2], [49.9, 'ev3', .2], [50.6, 'q2d', .3]);
+  S.states.G = [[0, 'e0'], [38, 'e1', .25], [38.9, 'e2', .25], [40, 'e3', .12]];
+  S.states.B = [[0, 'pe0'], [49.2, 'pe1', .15]];
+  add(S.focus, [44.2, 'T', '[class*=threads] > :last-child', 1.55, 'q4', .8], [45.9, 'T', null, 1, null, .5]);
+  add(S.scrolls, [0, 'T', 'q4', 0, 0], [43.5, 'T', 'q4', 0, 0]);
+  add(S.cursor, [37.9, 'G', 'button::問小幫手', 1, .6], [39.9, 'G', 'button::拍照', 1, .6], [47.6, 'T', g2, 1, .7], [49.1, 'B', 'button::送出回應', 1, .4]);
+  add(S.fly, [41, 42.1, 'G', '.shot', 'T', card9, 'e3', 'q2d', LEAF9], [47.8, 48.6, 'T', '[class*=media] svg', 'B', 'img', 'ev1', 'pe0', LEAFT]);
+  function glassScene(t) {
+    const tall = A.tall, o = clamp((t - 37.1) / .5) * (1 - clamp((t - 40.1) / .4)) * (A.expand ? 0 : 1), box = $('#real'); box.style.opacity = o; box.style.visibility = o ? 'visible' : 'hidden';
+    if (o) { const P = tall ? [[70, 790, 440, 280, -2], [540, 770, 260, 190, 2], [540, 975, 260, 175, -1]] : [[1100, 190, 440, 276, 2], [1090, 505, 214, 166, -2], [1326, 505, 224, 156, 1.5]];
+      $$('figure', box).forEach((e, i) => { const [x, y, w, h, a] = P[i], q = out((t - 37.1 - i * .25) / .7); e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:${q};transform:translateY(${(1 - q) * 60}px) rotate(${a}deg)`; });
+      $('p', box).style.cssText = tall ? 'left:70px;top:1095px' : 'left:1096px;top:700px'; }
+    /* 9 號那張照片：從眼鏡飛到了才出現在老師這邊 */
+    const T = A.dev('T'); for (const n of ['q2a', 'q2b', 'q2c', 'q2d']) { const L = T?.lay.get(n); if (!L?.ok) continue; const c = L.c9 ??= card9(L.scr); if (c) c.style.visibility = T.over || t >= 42 ? '' : 'hidden'; }
+    /* 老師端的對話牆：捲到 9 號 */
+    const Q = T?.cur; if (Q?.n === 'q4' && !T.over) { let e = $('[class*=threads] > :last-child', Q.scr); while (e && e !== Q.scr && e.scrollHeight <= e.clientHeight + 4) e = e.parentElement; if (e && e.scrollTop < 60) e.scrollTop = 9999; }
+    $('#truth').textContent = t > CUT && t < CUT + GAP ? '課堂照片為實拍，眼鏡與平板為示意' : '真實產品介面，紙飛機照片為課堂實拍，人名與文字皆為虛構';
+  }
+
   /* ── 自由探索的接線：[裝置, 在哪些畫面, 元件, 去哪] ── */
   const no = e => +(e.textContent.match(/\d+/) || [0])[0];
   const SHOW = 15, idx = L => (L.n === 'show7' ? SHOW : +L.n.slice(6)), show = i => (i === SHOW ? 'show7' : 'show_p' + i);
@@ -113,14 +160,14 @@
   const flip = by => (d, e, L) => { d.over = show((idx(L) + by + SHOW + 1) % (SHOW + 1)); };
   const pick = (d, e) => { const g = e.parentElement; $$('button', g).forEach(b => { b.setAttribute('aria-pressed', b === e); b.setAttribute('data-on', b === e); }); };
   const toast = s => () => A.tip(s);
-  const CLASS = /^(j\d|q\d.*|sum.*)$/, DESK = /^(home|courses|new\d|goals.*|guide|wall|w\d+|lesson|chats|drafts|g\d|g_.*)$/;
+  const CLASS = /^(j\d|q\d.*|sum.*|ev\d|ev_pair)$/, DESK = /^(home|courses|new\d|goals.*|guide|wall|w\d+|lesson|chats|drafts|g\d|g_.*)$/;
   const nav = [['首頁', 'home'], ['課程與備課', 'courses'], ['學習歷程', 'wall'], ['學習分析', 'lesson']];
   S.wires = [
     ...nav.map(([n, to]) => ['T', DESK, `nav a::=${n}`, to]),
     ['T', /^home$/, 'button::準備上課', 'j4'], ['T', /^home$/, '[class*=course]::自然與生活科技', 'goals2'], ['T', /^courses$/, 'button::新增課程', 'new0'], ['T', /^courses$/, '[class*=enter],a::進入課程', 'goals2'], ['T', /^new0$/, 'button::建立課程', 'new1'], ['T', /^new1$/, 'button::建立課程', 'goals1'],
     ['T', /^goals[12]$/, 'button::=編輯', 'goals_e0'], ['T', /^goals_e\d$/, 'button::=儲存', 'goals2'], ['T', /^goals_e\d$/, 'button::=取消', 'goals2'], ['T', /^goals/, 'button::AI 引導', 'guide'], ['T', /^goals/, 'button::開始上課', 'j4'], ['T', /^guide$/, 'button::回到備課', 'goals2'], ['T', /^guide$/, '[class*=segBtn]', pick],
     ['T', CLASS, 'button::=1開始上課', 'j4'], ['T', CLASS, 'button::=2教師導學', 'q2d'], ['T', CLASS, 'button::=3學習摘要', 'sum'], ['T', /^j\d$/, 'button::開始收學生的回答', 'q2d'],
-    ...[[1, 'q1'], [2, 'q2d'], [3, 'q3'], [4, 'q4'], [5, 'q5']].map(([n, to]) => ['T', CLASS, r => $$('button', r).find(e => new RegExp(`^${n}[\\s\\u3000]*(葉子|拍一片|水從|跟小幫手|寫一句)`).test(e.textContent.trim()) && e.getClientRects().length), to]),
+    ...[[1, 'q1'], [2, 'q2d'], [3, 'q3'], [4, 'q4'], [5, 'q5']].map(([n, to]) => ['T', CLASS, r => $$('button', r).find(e => new RegExp(`^${n}[\\s\\u3000]*(紙飛機|拍我的|誰托住|跟小幫手|寫一句)`).test(e.textContent.trim()) && e.getClientRects().length), to]),
     ['T', /^q1$/, 'header button::AI 教學顧問', 'q1_ai'], ['T', /^q1_ai$/, 'header button::AI 教學顧問', 'q1'], ['T', /^sum$/, 'header button::AI 教學顧問', 'sum_ai'], ['T', /^sum$/, 'button::打開教師洞察', 'sum_ai'], ['T', /^sum_ai$/, 'header button::AI 教學顧問', 'sum'], ['T', /^(q2.|q3|q4|q5|j\d)$/, 'header button::AI 教學顧問', 'sum_ai'],
     ['T', /^q2[a-d]$/, photos, (d, e, L) => { d.over = show(Math.min(SHOW, photos(L.scr).indexOf(e))); }],
     ['T', /^show/, r => $$('[role=dialog] button', r).find(e => /關閉/.test(e.getAttribute('aria-label') || '')), 'q2d'], ['T', /^show/, r => $$('[role=dialog] button', r).find(e => /上一/.test(e.getAttribute('aria-label') || '')), flip(-1)], ['T', /^show/, r => $$('[role=dialog] button', r).find(e => /下一/.test(e.getAttribute('aria-label') || '')), flip(1)],
@@ -133,6 +180,11 @@
     ['P', /^p[01]$/, r => $$('button', r).filter(e => /^\d+$/.test(e.textContent.trim())), (d, e) => { if (no(e) === 7) d.over = 'p1'; else A.tip('示範課裡，你是 7 號豆豆'); }], ['P', /^p1$/, 'button::我是 7 號', d => { d.over = 'p2'; const T = A.dev('T'); if (/^j/.test(T.cur?.n)) T.over = 'j4'; }], ['P', /^p[2-5]$/, 'button::換座號', 'p0'],
     ['P', /^p[25]$/, 'label::加照片', 'p3'],
     ['P', /^p[34]$/, 'button::=送出', (d, e, L) => { const v = ($('textarea', L.scr).value.trim() || LEAF).slice(0, 60); S.say(v === LEAF ? '' : v); d.over = 'p5'; const T = A.dev('T'); T.over = 'q2d'; A.toss = { t: performance.now() / 1000 + .15, from: 'img', a: L.n, to: card7, b: 'q2d' }; setTimeout(() => { const q = T.lay.get('q2d'); const c = q?.ok && card7(q.scr); if (c) { let s = c.parentElement; while (s && s.scrollHeight <= s.clientHeight + 4) s = s.parentElement; if (s) s.scrollTop += c.getBoundingClientRect().top - 330; } A.dirty(); }, 60); }],
+    ['G', /^e[012]$/, 'button::問小幫手', 'e2'], ['G', /^e\d$/, 'button::換成平板', 'eb'], ['G', /^eb$/, 'button::換回眼鏡', 'e0'], ['G', /^e3$/, 'button::再看一次', 'e0'],
+    ['G', /^e[012]$/, 'button::拍照', d => { d.over = 'e3'; const T = A.dev('T'); if (T.cam.o > .5) { T.over = 'q2d'; A.toss = { t: performance.now() / 1000 + .15, dev: 'G', from: '.shot', a: 'e3', to: card9, b: 'q2d', img: LEAF9 }; } else A.tip('照片送到老師的課堂了'); }],
+    ['T', /^ev\d$/, g2, d => { d.over = 'ev1'; A.dev('B').over = 'pe0'; }], ['T', /^ev\d$/, 'button::=先不給', 'ev0'], ['T', /^ev\d$/, r => $$('button', r).filter(e => /^(全班|第 [134] 組)$/.test(e.textContent.trim()) && e.getClientRects().length), toast('示範課裡，老師把這張分給第 2 組')], ['T', /^ev(\d|_pair)$/, 'button::回到課堂', 'q2d'],
+    ['T', /^ev\d$/, 'button::放大給全班看', 'ev_show'], ['T', /^ev_show$/, r => $$('[role=dialog] button', r).find(e => /關閉/.test(e.getAttribute('aria-label') || '')), 'ev3'], ['T', /^ev\d$/, 'button::再配對一支', 'ev_pair'], ['T', /^ev_pair$/, 'button::收起來', 'ev0'],
+    ['B', /^pe0$/, 'button::送出回應', d => { d.over = 'pe1'; const T = A.dev('T'); if (/^ev/.test(T.cur?.n)) T.over = 'ev3'; }],
     ['S', /^s\d$/, 'header button::AI 行政助手', (d, e, L) => { d.over = L.n === 's0' ? 's1' : 's0'; }], ['S', /^s1$/, 'button::整理全校教學使用概況', 's2'], ['S', /^s1$/, 'button::我要如何管理教師帳號', 's3'], ['S', /^s[23]$/, 'button::新對話', 's1'],
     ['R', /^r0$/, r => $$('tr', r).filter(e => /^五年甲班/.test(e.textContent.trim())).flatMap(e => $$('a', e)), 'r1'], ['R', /^r[12]$/, 'button::=學習成效', 'r2'], ['R', /^r[12]$/, 'button::=課堂學習歷程', 'r1'], ['R', /^r[12]$/, r => $$('a,button', r).find(e => e.textContent.trim() === '研究發現工作台' && e.getClientRects().length), 'r0'],
   ];

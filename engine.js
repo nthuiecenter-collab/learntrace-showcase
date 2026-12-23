@@ -4,7 +4,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, p) => a + (b - a) * p;
   const ease = p => (p = clamp(p), p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2), out = p => 1 - Math.pow(1 - clamp(p), 3);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const PX = 130, LEN = 90;
+  const LEN = 102, RATE = LEN / 90, PX = 115; // 故事長 102 格，用 90 秒播完
   const HTML = {}, wait = {};
   window.SNAP = (n, h, sy) => { HTML[n] = { h, sy }; wait[n]?.forEach(f => f()); delete wait[n]; };
   let uiCss = ''; window.UICSS = t => { uiCss = t; };
@@ -22,11 +22,11 @@
   function solid(d, root) { for (const e of $$('*', root)) { const c = d.fr.contentWindow.getComputedStyle(e); if (c.position !== 'fixed') continue; const m = c.backgroundColor.match(/[\d.]+/g)?.map(Number); if (m?.length === 4 && m[3] > .5) e.style.backgroundColor = /^rgba/.test(c.backgroundColor) ? `rgb(${m.slice(0, 3)})` : '#fbfcfe'; } }
 
   class Dev {
-    constructor(id, w, h, phone) {
+    constructor(id, w, h, kind) {
       Object.assign(this, { id, w, h, lay: new Map(), seq: 0, over: null, cam: { x: 0, y: 0, s: .1, o: 0, r: 0 }, z: { k: 1, x: 0, y: 0 } });
-      this.el = document.createElement('div'); this.el.className = 'dev' + (phone ? ' phone' : ''); this.el.style.cssText = `width:${w}px;height:${h}px;opacity:0`;
+      this.el = document.createElement('div'); this.el.className = 'dev' + (kind ? ' ' + kind : ''); this.el.style.cssText = `width:${w}px;height:${h}px;opacity:0`;
       this.el.innerHTML = `<div class="clip"></div><button class="big" type="button">放大操作</button>`;
-      this.fr = document.createElement('iframe'); this.fr.style.cssText = `width:${w}px;height:${h}px`; this.fr.tabIndex = -1; this.fr.title = { T: '老師的畫面', P: '學生的手機', S: '學校的畫面', R: '研究團隊的畫面' }[id];
+      this.fr = document.createElement('iframe'); this.fr.style.cssText = `width:${w}px;height:${h}px`; this.fr.tabIndex = -1; this.fr.title = { T: '老師的畫面', P: '學生的手機', S: '學校的畫面', R: '研究團隊的畫面', G: '學生的 AI 眼鏡（示意）', B: '學生的平板（示意）' }[id];
       $('.clip', this.el).append(this.fr); $('#devs').append(this.el);
       $('.big', this.el).onclick = e => { e.stopPropagation(); A.expand = A.expand === this ? null : this; this.active = !!A.expand; draw(); };
     }
@@ -55,7 +55,7 @@ html,body{height:100%;overflow:hidden;background:#ebf0f6}*{scrollbar-width:none}
       const a = this.get(n), b = prev && mix < 1 ? this.get(prev) : null;
       if (!a) return this.cur ?? null;
       for (const L of this.lay.values()) if (L.ok) { const on = L === a || L === b; if (L.on !== on) { L.el.classList.toggle('off', !on); L.on = on; } }
-      a.el.style.zIndex = 2; if (b) { b.el.style.zIndex = 1; b.el.style.opacity = 1; } const o = b ? mix : 1; if (a.o !== o) { a.el.style.opacity = o; a.o = o; }
+      a.el.style.zIndex = 2; if (b) { b.el.style.zIndex = 1; b.o = this.id === 'G' ? 1 - mix : 1; b.el.style.opacity = b.o; } const o = b ? mix : 1; if (a.o !== o) { a.el.style.opacity = o; a.o = o; }
       if (this.cur !== a) { this.cur = a; this.trim(); if (A.mode === 'explore') light(); }
       return a;
     }
@@ -124,7 +124,7 @@ html,body{height:100%;overflow:hidden;background:#ebf0f6}*{scrollbar-width:none}
           const p = ease((t - f[0]) / (f[5] ?? .9)); z = { k: lerp(z.k, to.k, p), x: lerp(z.x, to.x, p), y: lerp(z.y, to.y, p) }; }
       }
       d.z = z;
-      const el = d.el.style; el.opacity = c.o; el.transform = `translate(${c.x - d.w / 2 * c.s}px,${c.y - d.h / 2 * c.s}px) scale(${c.s})${c.r ? ` rotate(${c.r}deg)` : ''}`; el.zIndex = big ? 7 : Math.round(c.zi ?? (d.id === 'P' ? 4 : 2));
+      const el = d.el.style; el.opacity = c.o; el.transform = `translate(${c.x - d.w / 2 * c.s}px,${c.y - d.h / 2 * c.s}px) scale(${c.s})${c.r ? ` rotate(${c.r}deg)` : ''}`; el.zIndex = big ? 7 : Math.round(c.zi ?? (d.id === 'P' || d.id === 'B' ? 4 : d.id === 'G' ? 3 : 2));
       d.fr.style.transform = `translate(${z.x}px,${z.y}px) scale(${z.k})`;
       if (L && !d.over && !(A.mode === 'explore' && d.active)) { applyScroll(d, L, t); for (const e of S.effects) if (e[2] === d.id && e[3] === L.n) e[4](L.scr, clamp((t - e[0]) / (e[1] - e[0])), t); }
     }
@@ -151,12 +151,13 @@ html,body{height:100%;overflow:hidden;background:#ebf0f6}*{scrollbar-width:none}
     let p, op = 1; if (go) { const b = spot(go); if (!b) return hide(); const q = clamp(1 - (nx[0] - t) / (nx[4] ?? .8)); const near = pv && go[0] - pv[0] < 2.6 && pv[1] === go[1]; const a = near && pv.pos ? pv.pos : { x: b.x + 170, y: b.y + 190 }; if (!near) op = clamp(q * 4); p = { x: lerp(a.x, b.x, ease(q)), y: lerp(a.y, b.y, ease(q)) }; go.pos = b; }
     else { p = pv.pos || spot(pv); if (!p) return hide(); const nextSoon = nx && nx[0] - pv[0] < 2.6 && nx[1] === pv[1]; if (!nextSoon) op = clamp((.75 - (t - pv[0])) / .3); }
     const k = pv && pv[3] !== 0 ? (t - pv[0]) / .5 : 9, r = $('i', el); r.style.opacity = k >= 0 && k < 1 ? 1 - k : 0; r.style.transform = `scale(${.3 + out(k) * .9})`;
-    el.className = (go || pv)[1] === 'P' ? 'touch' : ''; el.style.opacity = op; el.style.transform = `translate(${p.x}px,${p.y}px) scale(${k >= 0 && k < .3 ? .88 : 1})`;
+    el.className = (go || pv)[1] > '' && 'PB'.includes((go || pv)[1]) ? 'touch' : ''; el.style.opacity = op; el.style.transform = `translate(${p.x}px,${p.y}px) scale(${k >= 0 && k < .3 ? .88 : 1})`;
   }
   function fly(S, t) {
-    const el = $('#fly'); const live = A.toss; let f = live ? [live.t, live.t + 1, 'P', live.from, 'T', live.to, live.a, live.b] : S.fly.find(f => t >= f[0] && t < f[1]); const now = live ? performance.now() / 1000 : t;
+    const el = $('#fly'); const live = A.toss; let f = live ? [live.t, live.t + 1, live.dev || 'P', live.from, 'T', live.to, live.a, live.b, live.img] : S.fly.find(f => t >= f[0] && t < f[1]); const now = live ? performance.now() / 1000 : t;
     if (!f || (live && now > f[1])) { A.toss = null; el.style.opacity = 0; return; }
     const a = A.dev(f[2]).point(A.dev(f[2]).lay.get(f[6]), f[3]), b = A.dev(f[4]).point(A.dev(f[4]).lay.get(f[7]), f[5]); if (!a || !b) { el.style.opacity = 0; return; }
+    const im = $('img', el), src = f[8] || 'img/pl/p1.jpg'; if (im.getAttribute('src') !== src) im.src = src;
     const p = clamp((now - f[0]) / (f[1] - f[0])), e = ease(p), k = lerp(.5, b.w / 190, e); el.style.opacity = Math.min(1, p * 8, (1 - p) * 8);
     el.style.transform = `translate(${lerp(a.x, b.x, e) - 95 * k}px,${lerp(a.y, b.y, e) - Math.sin(Math.PI * p) * 120 - 75 * k}px) scale(${k}) rotate(${Math.sin(Math.PI * p) * -9}deg)`; if (live) dirty();
   }
@@ -183,19 +184,20 @@ html,body{height:100%;overflow:hidden;background:#ebf0f6}*{scrollbar-width:none}
   }
   function loop(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (A.mode === 'play') { A.t = Math.min(LEN, A.t + dt); draw(); const y = Math.round(A.t * PX); if (Math.abs(scrollY - y) > 1) { A.ours = y; scrollTo(0, y); } if (A.t >= LEN) { A.mode = 'explore'; paint(); } if (now - idle > 2600) document.body.classList.add('idle'); }
+    if (A.mode === 'play') { A.t = Math.min(LEN, A.t + dt * RATE); draw(); const y = Math.round(A.t * PX); if (Math.abs(scrollY - y) > 1) { A.ours = y; scrollTo(0, y); } if (A.t >= LEN) { A.mode = 'explore'; paint(); } if (now - idle > 2600) document.body.classList.add('idle'); }
     else if (target !== null) { const d = target - A.t; A.t = Math.abs(d) < .01 ? target : A.t + d * (calm.matches ? 1 : 1 - Math.pow(.0012, dt)); draw(); if (A.t === target) { target = null; A.scrub = false; light(); draw(); paint(); } }
     else if (need1 || A.toss) { need1 = false; draw(); light(); }
     requestAnimationFrame(loop);
   }
   window.BOOT = async () => {
     const S = window.STORY; $('#track').style.height = `calc(${LEN * PX}px + 100vh)`; history.scrollRestoration = 'manual'; scrollTo(0, 0);
-    A.devs = [new Dev('T', 1440, 900), new Dev('P', 390, 844, true), new Dev('S', 1440, 900), new Dev('R', 1440, 900)];
+    A.devs = [new Dev('T', 1440, 900), new Dev('P', 390, 844, 'phone'), new Dev('S', 1440, 900), new Dev('R', 1440, 900), new Dev('G', 1300, 760, 'glass'), new Dev('B', 600, 820, 'pad')];
     S.chapters.forEach(([t, name]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.style.left = `calc(${t / LEN * 100}% - 12px)`; b.onclick = () => { const go = A.mode === 'play'; seek(t); if (go) play(); A.awake(); }; $('#chaps').append(b); });
     size(); paint(); addEventListener('resize', size);
     await Promise.all(A.devs.map(d => d.open()));
     const jobs = A.devs.flatMap(d => [...new Set(S.states[d.id].map(x => x[1]))].map(n => [d, n])); let n = 0;
     for (const [d, s] of jobs) { A.keep.add(d.id + s); await d.layer(s); n++; $('#loadRing').style.strokeDashoffset = 1 - n / jobs.length; if (n % 3 === 0) await new Promise(r => setTimeout(r)); }
+    await Promise.all(['pl/n1', 'pl/t1', 'pl/p1', 'real1', 'real2', 'real3'].map(n => new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = `img/${n}.jpg`; })));
     await document.fonts.load('600 60px "Noto Serif TC"', S.captions.map(c => c[2]).join('')); await Promise.all(A.devs.map(d => d.doc.fonts.ready));
     /* 每個畫面先排一次版，播放時切換才不會頓 */
     for (const [d, s] of jobs) { const L = d.lay.get(s); L.el.classList.remove('off'); L.scr.getBoundingClientRect(); L.scr.offsetHeight; await Promise.race([new Promise(r => requestAnimationFrame(r)), new Promise(r => setTimeout(r, 60))]); L.el.classList.add('off'); }
