@@ -1,10 +1,19 @@
-/* 展演引擎：畫面上的一切都由時間 t（0–90 秒）算出來。自動播放推 t、捲動推 t、章節設 t，走的是同一個 render(t)。 */
+/* 展演引擎：畫面上的一切都由時間 t（故事時間）算出來。自動播放推 t、捲動推 t、章節設 t，走的是同一個 render(t)。 */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, p) => a + (b - a) * p;
   const ease = p => (p = clamp(p), p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2), out = p => 1 - Math.pow(1 - clamp(p), 3);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const LEN = 102, RATE = LEN / 90, PX = 115; // 故事長 102 格，用 90 秒播完
+  const LEN = 102, PX = 115, TOTAL = 120; // 故事長 102 格，用兩分鐘播完：重點畫面多停幾秒（STORY.holds），其餘平均分
+  /** 自動播放往前走一格；走到重點畫面就停在那裡，停完再走 */
+  let stay = { t: -1, left: 0 };
+  const step = dt => {
+    const H = window.STORY.holds, rate = LEN / (TOTAL - H.reduce((n, h) => n + h[1], 0));
+    if (stay.t === A.t && stay.left > 0) { stay.left -= dt; if (stay.left > 0) return; dt = -stay.left; stay.left = 0; }
+    const to = Math.min(LEN, A.t + dt * rate), h = H.find(x => x[0] > A.t && x[0] <= to);
+    if (h) stay = { t: h[0], left: h[1] - (to - h[0]) / rate };
+    A.t = h ? h[0] : to;
+  };
   const HTML = {}, wait = {};
   window.SNAP = (n, h, sy) => { HTML[n] = { h, sy }; wait[n]?.forEach(f => f()); delete wait[n]; };
   let uiCss = ''; window.UICSS = t => { uiCss = t; };
@@ -184,7 +193,7 @@ html,body{height:100%;overflow:hidden;background:#ebf0f6}*{scrollbar-width:none}
   }
   function loop(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now;
-    if (A.mode === 'play') { A.t = Math.min(LEN, A.t + dt * RATE); draw(); const y = Math.round(A.t * PX); if (Math.abs(scrollY - y) > 1) { A.ours = y; scrollTo(0, y); } if (A.t >= LEN) { A.mode = 'explore'; paint(); } if (now - idle > 2600) document.body.classList.add('idle'); }
+    if (A.mode === 'play') { step(dt); draw(); const y = Math.round(A.t * PX); if (Math.abs(scrollY - y) > 1) { A.ours = y; scrollTo(0, y); } if (A.t >= LEN) { A.mode = 'explore'; paint(); } if (now - idle > 2600) document.body.classList.add('idle'); }
     else if (target !== null) { const d = target - A.t; A.t = Math.abs(d) < .01 ? target : A.t + d * (calm.matches ? 1 : 1 - Math.pow(.0012, dt)); draw(); if (A.t === target) { target = null; A.scrub = false; light(); draw(); paint(); } }
     else if (need1 || A.toss) { need1 = false; draw(); light(); }
     requestAnimationFrame(loop);
@@ -201,7 +210,7 @@ html,body{height:100%;overflow:hidden;background:#ebf0f6}*{scrollbar-width:none}
     await document.fonts.load('600 60px "Noto Serif TC"', S.captions.map(c => c[2]).join('')); await Promise.all(A.devs.map(d => d.doc.fonts.ready));
     /* 每個畫面先排一次版，播放時切換才不會頓 */
     for (const [d, s] of jobs) { const L = d.lay.get(s); L.el.classList.remove('off'); L.scr.getBoundingClientRect(); L.scr.offsetHeight; await Promise.race([new Promise(r => requestAnimationFrame(r)), new Promise(r => setTimeout(r, 60))]); L.el.classList.add('off'); }
-    A.loaded = true; draw(); $('#load p').textContent = '約 90 秒，隨時可以停下來自己操作'; $('#go').hidden = $('#look').hidden = false; $('#go').focus();
+    A.loaded = true; draw(); $('#load p').textContent = '約 2 分鐘，隨時可以停下來自己操作'; $('#go').hidden = $('#look').hidden = false; $('#go').focus();
     const start = f => () => { $('#load').classList.add('off'); f(); };
     $('#go').onclick = start(play); $('#look').onclick = start(() => { seek(S.chapters[1][0] + 4.6); tip('金色框的地方可以按，往下捲看下一段'); });
     $('#play').onclick = () => (A.mode === 'play' ? explore() : play()); $('#full').onclick = full;
