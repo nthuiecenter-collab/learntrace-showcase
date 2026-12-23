@@ -80,6 +80,3 @@ button:focus-visible { outline: 3px solid #c1914a; outline-offset: 3px; }
 .dev.glass .big { right: 50%; transform: translateX(50%); margin-bottom: 14px; white-space: nowrap; }
 #real { left: 0; top: 0; } #real figure { position: absolute; margin: 0; padding: 12px; background: #fff; border-radius: 14px; box-shadow: 0 30px 50px -24px rgba(35, 34, 66, .6); } #real img { display: block; border-radius: 6px; width: 100%; height: 100%; object-fit: cover; } #real p { position: absolute; margin: 0; font: 600 26px/1 var(--sans); white-space: nowrap; }
 .dev.pad { border-radius: 40px; box-shadow: 0 0 0 20px #2d2c44, 0 50px 90px -30px rgba(35, 34, 66, .7); } .dev.pad .big { margin-bottom: 34px; }
-
-#toMap { position: absolute; z-index: 30; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 99px; background: rgba(45, 44, 68, .8); color: #fff; font: 600 16px/1 var(--sans); text-decoration: none; }
-#toMap:hover { background: #2d2c44; } #toMap:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
