@@ -4,54 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>學跡 LearnTrace｜讓每一堂課教得更好</title>
+<title>學跡 LearnTrace｜老師端功能地圖</title>
 <link rel="icon" href="img/mark.svg">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="map.css">
 </head>
 <body>
-<main id="track">
-  <div id="view">
-    <div id="day" aria-hidden="true"></div>
-    <div id="night" aria-hidden="true"><img src="img/hero.webp" alt=""></div>
-    <div id="stage">
-      <section id="open" aria-label="開場">
-        <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5"/><circle cx="14" cy="14" r="5.5"/><circle class="dot" cx="14" cy="14" r="1.8"/></svg>
-        <h1><span>學跡</span><span class="latin">LearnTrace</span></h1>
-        <p class="lead">讓每一堂課教得更好</p>
-      </section>
-      <section id="cycle" aria-label="教學循環">
-        <svg viewBox="0 0 1000 300" aria-hidden="true"><path id="cyclePath" d="M90 210 C 190 210, 270 90, 370 90 S 550 210, 650 210 S 830 90, 930 90" pathLength="1"/></svg>
-        <ol><li>備課</li><li>上課</li><li>看見學習</li><li>下一堂更好</li></ol>
-      </section>
-      <div id="rings" aria-hidden="true"><svg viewBox="-260 -260 520 520"><circle r="222" data-k="3"/><circle r="164" data-k="2"/><circle r="104" data-k="1"/><g id="dots"></g><circle class="core" r="9" data-k="0"/></svg><ul><li>一位學生</li><li>一個班</li><li>一間學校</li><li>研究</li></ul></div>
-      <div id="real" aria-hidden="true"><figure><img src="img/real1.jpg" alt=""></figure><figure><img src="img/real2.jpg" alt=""></figure><figure><img src="img/real3.jpg" alt=""></figure><p>課堂實拍</p></div>
-      <div id="devs"></div>
-      <div id="labels"></div>
-      <div id="caps" aria-live="polite"></div>
-      <div id="fly" aria-hidden="true"><img src="img/pl/p1.jpg" alt=""></div>
-      <div id="cursor" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M5 2.5 19.5 14l-6.6.9L9.6 21z"/></svg></div>
-      <section id="end" aria-label="結尾">
-        <p>讓老師更懂學生，<br>讓每一堂課<br>都有進步的可能。</p>
-        <h2><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5"/><circle cx="14" cy="14" r="5.5"/><circle class="dot" cx="14" cy="14" r="1.8"/></svg>學跡 LearnTrace</h2>
-        <small>國立清華大學 師資培育中心 吳聲毅教授團隊 開發設計<br>感謝 國科會科學教育實作學門 專題計畫補助</small>
-      </section>
+<div id="map">
+  <header id="hero">
+    <div class="brand"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5"/><circle cx="14" cy="14" r="5.5"/><circle class="dot" cx="14" cy="14" r="1.8"/></svg>學跡 LearnTrace</div>
+    <h1>老師會用到的，<br>都在這張地圖上</h1>
+    <p>點一個功能，看它怎麼用，再自己按按看。</p>
+    <div class="ways">
+      <button type="button" class="go" id="tourGo"></button>
+      <a class="line" href="intro.html">兩分鐘快速認識學跡</a>
     </div>
-    <p id="truth">真實產品介面，紙飛機照片為課堂實拍，人名與文字皆為虛構</p>
-    <div id="tip" role="status"></div>
-    <nav id="bar" aria-label="展演控制">
-      <button id="play" type="button"></button>
-      <div id="road"><svg viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M0 20 C 60 4, 90 4, 150 20 S 260 36, 330 20 S 460 4, 540 20 S 660 36, 740 20 S 850 4, 900 20 S 970 30, 1000 20"/><path class="done" pathLength="1" d="M0 20 C 60 4, 90 4, 150 20 S 260 36, 330 20 S 460 4, 540 20 S 660 36, 740 20 S 850 4, 900 20 S 970 30, 1000 20"/></svg><div id="chaps"></div></div>
-      <button id="full" type="button" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    </nav>
-    <div id="load" role="status"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5"/><circle id="loadRing" cx="14" cy="14" r="12.5" pathLength="1"/><circle cx="14" cy="14" r="5.5"/><circle class="dot" cx="14" cy="14" r="1.8"/></svg><p>準備畫面</p><button id="go" type="button" hidden>開始展演</button><button id="look" type="button" hidden>自己探索</button></div>
+    <nav id="trail" aria-label="八大區"></nav>
+  </header>
+  <div id="find">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="找功能，例如：分組、眼鏡、家長不同意" autocomplete="off" aria-label="找功能"></label>
+    <div id="sorts" role="group" aria-label="開放狀態"></div>
   </div>
-</main>
-<script src="engine.js"></script>
-<script src="story.js"></script>
-<script src="glasses.js"></script>
-<script src="data/index.js"></script>
-<script src="data/ui.css.js"></script>
-<script>BOOT()</script>
+  <main id="zones"></main>
+  <footer><p id="saved" role="status"></p><p>真實產品介面。紙飛機照片為課堂實拍，人名與文字皆為虛構；AI 眼鏡為示意畫面。</p><p>國立清華大學 師資培育中心 吳聲毅教授團隊 開發設計<br>感謝 國科會科學教育實作學門 專題計畫補助</p></footer>
+</div>
+<div id="room" hidden>
+  <aside id="info">
+    <button type="button" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>功能地圖</button>
+    <div class="what"><p id="zone"></p><h2 id="name" tabindex="-1"></h2><p id="desc"></p><p id="open"></p></div>
+    <div id="mode" role="group" aria-label="怎麼看"><button type="button" data-m="show">看示範</button><button type="button" data-m="try">換你試試</button></div>
+    <div id="rel"><h3>相關功能</h3><div></div></div>
+    <div id="tour" hidden><p id="tourAt"></p><div id="tourBar"></div><div class="row"><button type="button" id="tourSkip">跳過這個</button><button type="button" id="tourOut">離開行程</button></div></div>
+  </aside>
+  <section id="stage" aria-label="操作畫面">
+    <div id="view"></div>
+    <p id="soon" hidden>示意畫面，功能即將推出</p>
+    <p id="cap" aria-live="polite"></p>
+    <div id="bar"><button type="button" id="prev" aria-label="上一步"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="play"></button><div id="dots"></div><button type="button" id="next" aria-label="下一步"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button><button type="button" id="full" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="card" hidden></div>
+  </section>
+</div>
+<script src="features.js"></script>
+<script src="map.js"></script>
 </body>
 </html>
